@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>养老服务履约流程原型</title>
+  <style>
+    :root {
+      --green:#17a56f; --green-dark:#078858; --soft:#e8f7ef; --blue:#218bd6;
+      --orange:#ef8b2f; --red:#e65348; --ink:#17212b; --muted:#72808a;
+      --line:#e6ece9; --bg:#f6f8f7; --card:#fff;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:linear-gradient(145deg,#eef9f3,#f8fbf9 55%,#edf7ff);display:grid;place-items:center;padding:28px;color:var(--ink)}
+    .stage{width:min(100%,920px);display:grid;grid-template-columns:minmax(320px,430px) minmax(280px,390px);gap:26px;align-items:start}
+    .phone{width:430px;max-width:100%;aspect-ratio:430/932;border:10px solid #111;border-radius:42px;overflow:hidden;background:var(--bg);box-shadow:0 30px 70px rgba(24,50,42,.23);position:relative}
+    .screen{height:100%;position:relative;overflow:hidden;background:var(--bg)}
+    .status{height:48px;padding:14px 22px 0;display:flex;justify-content:space-between;font-weight:800;font-size:18px;position:relative;z-index:20}
+    .island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:126px;height:34px;border-radius:22px;background:#050505}
+    .icons{font-size:12px;display:flex;gap:5px}.battery{background:#30d65f;color:#fff;border-radius:6px;padding:1px 5px}
+    .page{display:none;height:calc(100% - 48px);overflow-y:auto;padding-bottom:86px;scrollbar-width:none}.page::-webkit-scrollbar{display:none}.page.active{display:block}
+    .top{position:sticky;top:0;z-index:9;height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}
+    .back{position:absolute;left:15px;border:0;background:transparent;font-size:24px;color:#27333a;cursor:pointer}
+    .hero{background:#18a26e;color:#fff;padding:16px 12px 18px}.hero-head{display:flex;justify-content:space-between}.greet{font-size:13px;font-weight:700}.name{margin-top:6px;font-size:23px;font-weight:900}.bell{width:50px;height:50px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-weight:900;cursor:pointer}
+    .income{margin-top:18px;min-height:78px;padding:15px 16px;border-radius:11px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:space-between}.income small{display:block;font-weight:800}.income b{font-size:30px}.income span{font-size:14px;font-weight:800}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stat{min-height:62px;border-radius:9px;background:rgba(255,255,255,.18);display:grid;place-items:center;text-align:center;font-weight:800}.stat b{display:block;font-size:23px;margin-bottom:6px}
+    .notice{height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#fff3de;color:#7d4b0d;border-bottom:1px solid #ead8b8;font-size:14px;font-weight:800}.notice button{margin-left:auto;border:0;background:transparent;color:#945b13;font-weight:800;cursor:pointer}
+    .tabs{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:8}.tab{border:0;background:#fff;color:#46525b;height:50px;font-size:13px;font-weight:800;position:relative;cursor:pointer}.tab.active{color:var(--green-dark)}.tab.active:after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--green)}
+    .list{display:grid;gap:12px;padding:12px 8px 92px;background:#fff}.card{background:var(--card);border:1px solid #dfe5e2;border-radius:12px;overflow:hidden}.order-main{padding:14px 16px 12px}
+    .elder{display:flex;align-items:center;gap:7px;font-size:15px;min-width:0}.elder strong{font-size:17px;color:#071116}.condition{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill{margin-left:auto;border-radius:13px;background:#f5f5f0;color:#58635f;padding:4px 9px;font-size:12px;white-space:nowrap}.pill.wait{color:#d36b16;background:#fff1e5}.pill.ready{color:#0c7dbe;background:#e8f4ff}.pill.doing{color:var(--green-dark);background:var(--soft)}.pill.fix{color:var(--red);background:#fff0ee}
+    .time{margin-top:8px;font-size:14px}.addr{margin-top:6px;font-size:13px;color:var(--muted)}.evidence{margin-top:12px;border-radius:8px;background:var(--soft);padding:12px}.evidence b{font-size:15px}.evidence div{margin-top:5px;color:var(--green-dark);font-size:13px;line-height:1.45}
+    .actions{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid #e2e5e4;min-height:48px}.actions.one{grid-template-columns:1fr}.actions button{border:0;background:#fff;color:#1e2a31;font-size:15px;cursor:pointer}.actions button+button{border-left:1px solid #e2e5e4;color:var(--green-dark);font-weight:800}
+    .wrap{padding:12px 14px 96px}.progress{background:#fff;border-radius:12px;border:1px solid var(--line);padding:12px;margin-bottom:12px}.progress-top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.progress-top b{color:var(--ink);font-size:15px}.bar{height:6px;border-radius:4px;background:#eef2f0;margin-top:10px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#4fd39a)}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}.panel h2{margin:0 0 12px;font-size:18px}.panel h3{margin:14px 0 9px;font-size:15px}.panel p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.55}
+    .check-list{display:grid;gap:10px}.check{min-height:50px;border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer}.check input{width:18px;height:18px;accent-color:var(--green)}.check b{font-size:15px}.check span{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+    .service-group{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff}.service-head{width:100%;border:0;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:13px 14px;background:#f8fbf9;border-bottom:1px solid var(--line);cursor:pointer}.service-head b{font-size:17px}.service-head span{font-size:12px;color:var(--green-dark);background:var(--soft);border-radius:12px;padding:4px 8px}.service-body{display:none}.service-body.open{display:block}.service-l2{border-bottom:1px solid #eef2f0}.service-l2:last-child{border-bottom:0}.service-l2-title{width:100%;border:0;background:#fff;padding:12px 14px;font-size:15px;font-weight:900;color:#26343b;text-align:left;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.service-l2-title span{margin-left:6px;font-size:12px;font-weight:700;color:var(--muted)}.service-options{display:none;gap:10px;padding:0 12px 12px}.service-options.open{display:grid}.service-options .check{border-color:#eef2f0}
+    .standard{display:grid;gap:10px}.standard button{min-height:58px;text-align:left;padding:12px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}.standard button.active{border-color:var(--green);background:var(--soft)}.standard b{display:block}.standard span{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
+    .photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.photo{aspect-ratio:1.18;border-radius:10px;border:1px dashed #b8c8c0;background:#f8fbf9;display:grid;place-items:center;color:#66757e;text-align:center;padding:8px;font-size:12px;cursor:pointer;position:relative}.photo.done{border:0;background:linear-gradient(rgba(5,121,76,.10),rgba(5,121,76,.10)),linear-gradient(135deg,#c8f1df,#f6fff9);color:var(--green-dark);font-weight:800}.photo.done:before{content:"今日水印";position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.52);color:#fff;border-radius:4px;padding:2px 5px;font-size:10px}
+    .confirm{background:#fbfaf5;border:1px solid #ece5d4;border-radius:10px;padding:12px;color:#4f5b64;font-size:13px;line-height:1.7}.signature{margin-top:10px;height:72px;border-radius:8px;background:#fff;border:1px solid #e0ded6;display:flex;align-items:center;justify-content:space-around}.seal{width:52px;height:52px;border-radius:50%;border:2px solid #b23b34;color:#b23b34;display:grid;place-items:center;font-weight:900;transform:rotate(-10deg)}
+    .primary{width:100%;height:46px;border:0;border-radius:23px;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;font-size:16px;font-weight:900;box-shadow:0 10px 22px rgba(14,149,94,.24);cursor:pointer}.secondary{width:100%;height:42px;border:1px solid var(--line);border-radius:21px;background:#fff;color:#46525b;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px}
+    .bottom{position:absolute;left:0;right:0;bottom:0;height:78px;background:rgba(255,255,255,.96);border-top:1px solid #e9eeec;display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:8px;z-index:20}.nav{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#6f787f;font-size:12px;font-weight:800;cursor:pointer}.nav.active{color:var(--green-dark)}.nav-icon{width:28px;height:28px;border-radius:8px;border:2px solid currentColor;display:grid;place-items:center}.nav.active .nav-icon{background:var(--green);border-color:var(--green);color:#fff}
+    .toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:rgba(23,33,43,.9);color:#fff;border-radius:18px;padding:9px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.24s;z-index:50;white-space:nowrap}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .side{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(28,52,45,.12)}.side h1{margin:0 0 10px;font-size:25px}.side p{margin:0 0 15px;color:#5f6f78;font-size:14px;line-height:1.65}.note{background:#fff;border-left:4px solid var(--green);border-radius:12px;padding:13px;margin-top:10px}.note b{display:block;margin-bottom:5px}.note span{color:#65737c;font-size:13px;line-height:1.55}
+    @media(max-width:850px){body{padding:14px;align-items:start}.stage{grid-template-columns:1fr;justify-items:center}.side{width:min(100%,430px)}}
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="phone">
+      <div class="screen">
+        <div class="status"><div>3:11</div><div class="island"></div><div class="icons"><span>5G</span><span>WiFi</span><span class="battery">96</span></div></div>
+        <section class="page active" id="workPage">
+          <div class="hero">
+            <div class="hero-head"><div><div class="greet">早上好</div><div class="name">王师傅</div></div><button class="bell" onclick="toast('暂无新提醒')">铃</button></div>
+            <div class="income"><div><small>本月收益</small><b>¥2,340</b></div><span>本月已服务 28 单 →</span></div>
+            <div class="stats"><div class="stat"><div><b>3</b><span>待接单</span></div></div><div class="stat"><div><b>1</b><span>待开始</span></div></div><div class="stat"><div><b>1</b><span>服务中</span></div></div></div>
+          </div>
+          <div class="notice"><span>⚑</span><div>站长刚派了1个新订单给你</div><button onclick="toast('已筛选最新派单')">去看看 →</button></div>
+          <div class="tabs"><button class="tab active" data-status="wait">待接单</button><button class="tab" data-status="ready">待开始</button><button class="tab" data-status="doing">服务中</button><button class="tab" data-status="fix">待补传</button><button class="tab" data-status="done">已完成</button></div>
+          <div class="list" id="orderList"></div>
+        </section>
+        <section class="page" id="flowPage"><div class="top"><button class="back" onclick="showPage('workPage')">‹</button><span id="flowTitle">开始服务</span></div><div class="wrap"><div class="progress"><div class="progress-top"><b id="stepName"></b><span id="stepCount"></span></div><div class="bar"><span id="barFill"></span></div></div><div id="flowContent"></div></div></section>
+        <section class="page" id="servicePage"><div class="top">服务</div><div class="wrap"><div class="panel"><h2>居家养老上门服务</h2><p>面向社区老人提供助餐、助洁、康复护理、陪诊、家书回访等服务。</p><button class="primary" onclick="toast('请从工作台订单进入服务流程')">进入服务</button></div></div></section>
+        <section class="page" id="messagePage"><div class="top">消息</div><div class="wrap"><div class="panel"><h2>审核提醒</h2><p>张德发的服务后照片缺少确认单，请补传。</p><button class="primary" onclick="openFlow('A20260605004',6)">去补传</button></div></div></section>
+        <section class="page" id="minePage"><div class="top">我的</div><div class="wrap"><div class="panel"><h2>王师傅</h2><p>互助养老服务员 · 已通过平台认证</p><button class="secondary">查看业绩统计</button></div></div></section>
+        <nav class="bottom"><button class="nav" data-page="servicePage"><span class="nav-icon">服</span><span>服务</span></button><button class="nav active" data-page="workPage"><span class="nav-icon">台</span><span>工作台</span></button><button class="nav" data-page="messagePage"><span class="nav-icon">信</span><span>消息</span></button><button class="nav" data-page="minePage"><span class="nav-icon">我</span><span>我的</span></button></nav>
+        <div class="toast" id="toast"></div>
+      </div>
+    </section>
+    <aside class="side">
+      <h1>养老服务履约流程改版</h1>
+      <p>在原来的接单和照片流程上，新增“上门情况记录”，用勾选项记录居家环境、健康检查、生活情况，形成更完整的老人服务档案。</p>
+      <div class="note"><b>居家环境</b><span>记录卫生、安全隐患、通风采光、适老设施等情况。</span></div>
+      <div class="note"><b>健康检查</b><span>记录血压、精神状态、用药提醒、异常症状等情况。</span></div>
+      <div class="note"><b>生活情况</b><span>记录饮食、睡眠、行动能力、情绪陪伴、家属联系等情况。</span></div>
+    </aside>
+  </main>
+  <script>
+    const orders = [
+      { id:"A20260609001", status:"wait", name:"李红香", age:"68岁", condition:"高血压", time:"今天 14:00", address:"玄武区新街口街道", service:"居家养老上门服务", evidence:"待接单，尚未生成履约材料" },
+      { id:"A20260609002", status:"ready", name:"陈玉兰", age:"72岁", condition:"心脏病", time:"今天 15:30", address:"玄武区梅园新村街道", service:"居家养老上门服务", evidence:"已接单，待确认标准并上传服务前照片" },
+      { id:"A20260609003", status:"doing", name:"周德明", age:"80岁", condition:"独居老人", time:"今天 10:15", address:"玄武区锁金村街道", service:"助餐配送与健康随访", evidence:"服务中照片 1/2，确认单 0/1" },
+      { id:"A20260605004", status:"fix", name:"张德发", age:"75岁", condition:"糖尿病", time:"昨天 16:30", address:"玄武区孝陵卫街道", service:"健康随访", evidence:"缺少服务确认单照片，请补传" },
+      { id:"A20260604005", status:"done", name:"刘建国", age:"82岁", condition:"行动不便", time:"6月4日 09:00", address:"玄武区锁金村街道", service:"家书回访", evidence:"材料完整，已归档" }
+    ];
+    const statusText = { wait:"待接单", ready:"待开始", doing:"服务中", fix:"待补传", done:"已完成" };
+    const stepNames = ["确认服务对象","选择服务内容","上门情况记录","选择质量标准","服务前照片","开始服务","服务后材料","提交审核"];
+    const serviceCatalog = [
+      { l1:"生活照料服务", color:"生活类", l2:[
+        { name:"助餐", items:["上门做餐","上门送餐"] },
+        { name:"助浴", items:["上门擦浴","上门洗浴"] },
+        { name:"助洁", items:["上门洗衣","打扫卫生","居室整理","玻璃清洁","清理乱堆乱放"] },
+        { name:"助行", items:["陪同外出（近距离）","陪同外出（不限范围）","陪诊医疗"] },
+        { name:"助急", items:["应急协助"] }
+      ]},
+      { l1:"基础照护服务", color:"照护类", l2:[
+        { name:"助医", items:["专业护理"] },
+        { name:"专业清洗", items:["专业空调清洗（挂机）","专业空调清洗（柜机）","空调扇清洗","风扇清洗","冰箱清洗","油烟机清洗","热水器清洗"] },
+        { name:"排泄护理", items:["失禁护理及指导"] },
+        { name:"护理协助", items:["上门洗发、理发","足部护理及手脚指/趾甲护理","面部及耳部清洁","褥疮预防及护理","日常起居照顾"] },
+        { name:"康复护理", items:["康复理疗","辅助训练","关节被动训练及指导","辅具使用培训"] }
+      ]},
+      { l1:"探访关爱服务", color:"关爱类", l2:[
+        { name:"远程服务", items:["线上服务"] },
+        { name:"上门探访", items:["上门探访"] }
+      ]},
+      { l1:"健康管理服务", color:"健康类", l2:[
+        { name:"建立健康档案", items:["健康管理"] },
+        { name:"预防保健", items:["预防保健"] },
+        { name:"常规生理指数监测", items:["健康监测"] }
+      ]},
+      { l1:"委托代办服务", color:"代办类", l2:[
+        { name:"代购日常用品", items:["代购、代缴、代办（近距离）"] },
+        { name:"代缴日常费用", items:["代购、代缴、代办（不限范围）"] },
+        { name:"代订代取业务", items:["代订代取业务"] },
+        { name:"代为申请服务", items:["代为申请服务"] }
+      ]},
+      { l1:"精神慰藉服务", color:"慰藉类", l2:[
+        { name:"亲情陪护", items:["亲情陪护"] },
+        { name:"个性化服务", items:["节日关怀","定制化服务"] },
+        { name:"情绪疏导", items:["情绪疏导"] },
+        { name:"心理慰藉", items:["心理慰藉"] }
+      ]}
+    ];
+    const standardCatalog = ["地方标准","《养老护理员国家职业技能标准（2019年版）》","专门为项目制定的质量规范或文件","其他"];
+    const openState = { l1:"生活照料服务", l2:"助餐" };
+    let currentStatus = "wait";
+    let activeOrder = orders[0];
+    let step = 0;
+    const state = { services:[], observations:[], standard:"", before:0, middle:0, after:0, confirm:0 };
+
+    function renderOrders(){
+      const data = orders.filter(item => item.status === currentStatus);
+      document.getElementById("orderList").innerHTML = data.map(order => `
+        <article class="card"><div class="order-main">
+          <div class="elder"><strong>${order.name}</strong><span>${order.age} ·</span><span class="condition">${order.condition}</span><span class="pill ${order.status}">${statusText[order.status]}</span></div>
+          <div class="time">◷ ${order.time} · ${order.service}</div><div class="addr">⌖ ${order.address}</div>
+          <div class="evidence"><b>履约材料</b><div>${order.evidence}</div></div>
+        </div><div class="actions ${order.status === "done" ? "one" : ""}">
+          <button onclick="openFlow('${order.id}',0)">查看工单</button>
+          ${order.status === "wait" ? `<button onclick="accept('${order.id}')">确认接单</button>` : ""}
+          ${order.status === "ready" ? `<button onclick="openFlow('${order.id}',0)">开始服务</button>` : ""}
+          ${order.status === "doing" ? `<button onclick="openFlow('${order.id}',6)">继续服务</button>` : ""}
+          ${order.status === "fix" ? `<button onclick="openFlow('${order.id}',6)">补传材料</button>` : ""}
+        </div></article>`).join("");
+    }
+    function accept(id){ const order = orders.find(item => item.id === id); order.status = "ready"; order.evidence = "已接单，待确认服务内容、上门情况和服务前照片"; currentStatus = "ready"; syncTabs(); renderOrders(); toast("已接单，请按流程开始服务"); }
+    function openFlow(id,startStep=0){ activeOrder = orders.find(item => item.id === id); step = startStep; showPage("flowPage"); renderFlow(); }
+    function renderFlow(){
+      document.getElementById("flowTitle").textContent = activeOrder.status === "fix" ? "补传材料" : "居家养老上门服务";
+      document.getElementById("stepName").textContent = stepNames[step];
+      document.getElementById("stepCount").textContent = `${step + 1}/8`;
+      document.getElementById("barFill").style.width = `${((step + 1) / 8) * 100}%`;
+      const pages = [renderPerson, renderServices, renderObservations, renderStandard, renderBefore, renderStart, renderMaterials, renderSubmit];
+      document.getElementById("flowContent").innerHTML = pages[step]();
+    }
+    function renderPerson(){ return `<div class="panel"><h2>确认服务老人</h2><p>开始服务前核对服务对象，避免错单和服务对象不一致。</p><div class="confirm">姓名：${activeOrder.name}<br>年龄：${activeOrder.age}<br>健康情况：${activeOrder.condition}<br>服务地址：${activeOrder.address}<br>预约时间：${activeOrder.time}</div><button class="primary" onclick="nextStep()">信息无误，下一步</button></div>`; }
+    function renderServices(){
+      return `<div class="panel"><h2>选择服务内容</h2><p>按“一级服务类型 / 二级服务项目 / 三级具体内容”选择本次实际上门提供的服务，后续照片、确认单、上门情况记录会关联这些服务项。</p><div class="check-list">${serviceCatalog.map(group => `
+        <section class="service-group">
+          <button class="service-head" onclick="toggleL1('${group.l1}')"><div><b>${group.l1}</b><span style="display:block;margin-top:4px;background:transparent;padding:0;color:var(--muted)">${group.l2.length} 个服务项目</span></div><span>${selectedCount(group)} 项已选 ${openState.l1 === group.l1 ? "⌄" : "›"}</span></button>
+          <div class="service-body ${openState.l1 === group.l1 ? "open" : ""}">
+            ${group.l2.map(sub => `<div class="service-l2"><button class="service-l2-title" onclick="toggleL2('${group.l1}','${sub.name}')"><span>${sub.name} <span>${sub.items.length}项</span></span><span>${openState.l1 === group.l1 && openState.l2 === sub.name ? "⌄" : "›"}</span></button><div class="service-options ${openState.l1 === group.l1 && openState.l2 === sub.name ? "open" : ""}">${sub.items.map(item => checkHtml("service", `${group.l1}-${sub.name}-${item}`, "纳入本次服务记录和审核材料")).join("")}</div></div>`).join("")}
+          </div>
+        </section>`).join("")}</div><button class="primary" onclick="requireServices()">提交服务内容</button></div>`;
+    }
+    function renderObservations(){
+      const home = ["室内卫生整洁","存在地面湿滑/杂物堆放","通风采光正常","适老设施可用","燃气/用电存在隐患"];
+      const health = ["血压已测量","精神状态良好","提醒按时用药","发现身体不适","建议联系家属/医生"];
+      const life = ["饮食情况正常","睡眠情况正常","行动能力需协助","情绪需要陪伴","家属联系正常"];
+      return `<div class="panel"><h2>上门情况记录</h2><p>按原来的可勾选样式记录老人居家环境、健康检查、生活情况，作为服务档案和审核依据。</p>
+        <h3>居家环境</h3><div class="check-list">${home.map(item => checkHtml("observation", "居家环境-" + item, item)).join("")}</div>
+        <h3>健康检查</h3><div class="check-list">${health.map(item => checkHtml("observation", "健康检查-" + item, item)).join("")}</div>
+        <h3>生活情况</h3><div class="check-list">${life.map(item => checkHtml("observation", "生活情况-" + item, item)).join("")}</div>
+        <button class="primary" onclick="requireObservations()">提交上门情况</button></div>`;
+    }
+    function renderStandard(){ return `<div class="panel"><h2>选择服务质量标准</h2><p>选择本次服务采用的质量标准类别，作为审核和归档依据。</p><div class="standard">${standardCatalog.map(item => `<button class="${state.standard === item ? "active" : ""}" onclick="selectStandard(this,'${item}')"><b>${item}</b><span>纳入本次服务质量依据和审核记录</span></button>`).join("")}</div><button class="primary" onclick="requireStandard()">确认标准</button></div>`; }
+    function renderBefore(){ return `<div class="panel"><h2>上传服务前照片</h2><p>使用今日水印相机拍摄服务前照片2张，水印应包含时间、地点和服务人员。</p><div class="photo-grid">${photoSlots("before",2)}</div><button class="primary" onclick="requirePhotos('before',2)">照片完整，下一步</button></div>`; }
+    function renderStart(){ return `<div class="panel"><h2>正式开始服务</h2><p>已完成老人确认、服务内容、上门情况、地方标准和服务前照片。</p><div class="confirm">服务内容：${formatServices()}<br>上门情况：${state.observations.length} 项<br>质量标准：${state.standard}<br>服务前照片：${state.before}/2</div><button class="primary" onclick="startService()">开始服务</button></div>`; }
+    function renderMaterials(){ return `<div class="panel"><h2>服务结束材料</h2><p>服务结束后需上传5张图片：服务中2张、服务后2张、服务确认单1张，全部使用今日水印相机完成。</p><h3>服务中照片</h3><div class="photo-grid">${photoSlots("middle",2)}</div><h3>服务后照片</h3><div class="photo-grid">${photoSlots("after",2)}</div><h3>服务确认单</h3><div class="confirm">老人填写服务内容、确认服务完成，签字并按手印。随后用今日水印相机拍照上传。</div><div class="signature"><span>老人签字：${activeOrder.name}</span><span class="seal">手印</span></div><div class="photo-grid" style="margin-top:10px">${photoSlots("confirm",1)}</div><button class="primary" onclick="requireAllMaterials()">提交完单材料</button></div>`; }
+    function renderSubmit(){
+      const ok = state.middle >= 2 && state.after >= 2 && state.confirm >= 1 && state.observations.length >= 3;
+      return `<div class="panel"><h2>${ok ? "材料完整，待平台审核" : "材料不完整，需补传"}</h2><p>平台自动校验照片数量、水印时间地点、服务确认单、服务内容和上门情况记录是否完整。</p><div class="confirm">服务内容：${state.services.length} 项<br>上门情况：${state.observations.length} 项<br>服务前照片：${state.before}/2<br>服务中照片：${state.middle}/2<br>服务后照片：${state.after}/2<br>确认单照片：${state.confirm}/1<br>审核结论：${ok ? "可提交审核" : "退回补传"}</div><button class="primary" onclick="finishFlow(${ok})">${ok ? "提交审核" : "返回补传"}</button><button class="secondary" onclick="showPage('workPage')">返回工作台</button></div>`;
+    }
+    function formatServices(){ return state.services.map(item => item.split("-").join(" / ")).join("、"); }
+    function selectedCount(group){ return group.l2.reduce((sum, sub) => sum + sub.items.filter(item => state.services.includes(`${group.l1}-${sub.name}-${item}`)).length, 0); }
+    function checkHtml(type, value, sub){ const arr = type === "service" ? state.services : state.observations; const checked = arr.includes(value) ? "checked" : ""; const label = value.includes("-") ? value.split("-").at(-1) : value; return `<label class="check"><input type="checkbox" value="${value}" ${checked} onchange="toggleItem('${type}', this)"><div><b>${label}</b><span>${sub}</span></div></label>`; }
+    function toggleItem(type,input){ const arr = type === "service" ? state.services : state.observations; if(input.checked && !arr.includes(input.value)) arr.push(input.value); if(!input.checked){ const idx = arr.indexOf(input.value); if(idx >= 0) arr.splice(idx,1); } if(type === "service") renderFlow(); }
+    function toggleL1(name){ openState.l1 = openState.l1 === name ? "" : name; const group = serviceCatalog.find(item => item.l1 === openState.l1); openState.l2 = group ? group.l2[0].name : ""; renderFlow(); }
+    function toggleL2(l1,name){ openState.l1 = l1; openState.l2 = openState.l2 === name ? "" : name; renderFlow(); }
+    function requireServices(){ if(!state.services.length) return toast("请至少选择一项服务内容"); nextStep(); }
+    function requireObservations(){ if(state.observations.length < 3) return toast("请至少勾选3项上门情况"); nextStep(); }
+    function selectStandard(btn,value){ state.standard = value; document.querySelectorAll(".standard button").forEach(item => item.classList.remove("active")); btn.classList.add("active"); }
+    function requireStandard(){ if(!state.standard) return toast("请选择地方标准"); nextStep(); }
+    function photoSlots(type,count){ let html = ""; for(let i=1;i<=count;i++){ const done = state[type] >= i; html += `<button class="photo ${done ? "done" : ""}" onclick="takePhoto('${type}')">${done ? "已上传水印照片" : `今日水印相机<br>${i}/${count}`}</button>`; } return html; }
+    function takePhoto(type){ const max = type === "confirm" ? 1 : 2; state[type] = Math.min(max, state[type] + 1); renderFlow(); toast("已通过今日水印相机上传"); }
+    function requirePhotos(type,count){ if(state[type] < count) return toast(`请上传${count}张照片`); nextStep(); }
+    function startService(){ activeOrder.status = "doing"; activeOrder.evidence = "服务已开始，请上传服务中和服务后材料"; toast("服务已开始"); nextStep(); }
+    function requireAllMaterials(){ if(state.middle < 2 || state.after < 2 || state.confirm < 1){ activeOrder.status = "fix"; activeOrder.evidence = "材料不完整：服务中2张、服务后2张、确认单1张均为必传"; return nextStep(); } nextStep(); }
+    function finishFlow(ok){ if(!ok){ step = 6; renderFlow(); return; } activeOrder.status = "done"; activeOrder.evidence = "服务内容、上门情况、照片和确认单完整，已提交审核"; currentStatus = "done"; syncTabs(); showPage("workPage"); renderOrders(); toast("已提交审核"); }
+    function nextStep(){ step = Math.min(7, step + 1); renderFlow(); }
+    function showPage(id){ document.querySelectorAll(".page").forEach(page => page.classList.remove("active")); document.getElementById(id).classList.add("active"); document.querySelectorAll(".nav").forEach(btn => btn.classList.toggle("active", btn.dataset.page === id)); if(id === "workPage") renderOrders(); }
+    function syncTabs(){ document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn.dataset.status === currentStatus)); }
+    function toast(text){ const el = document.getElementById("toast"); el.textContent = text; el.classList.add("show"); setTimeout(() => el.classList.remove("show"),1500); }
+    document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click",()=>{ currentStatus = btn.dataset.status; syncTabs(); renderOrders(); }));
+    document.querySelectorAll(".nav").forEach(btn => btn.addEventListener("click",()=>showPage(btn.dataset.page)));
+    renderOrders();
+  </script>
+</body>
+</html>
